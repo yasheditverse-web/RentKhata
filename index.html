@@ -1142,6 +1142,9 @@
         return;
       }
       state.landlord = pendingSignupData;
+      // Clear pre-loaded demo tenants and ledger for a fresh new account
+      state.tenants = [];
+      state.bills = [];
       pendingSignupOtp = null;
       pendingSignupData = null;
       saveState();
@@ -1196,44 +1199,6 @@
           btn.textContent = 'Send OTP';
         }
       }
-    }
-
-    function openForgotVerifyModal(emailVal) {
-      openModal(`
-        <h3 class="text-lg font-bold mb-1">Verify OTP &amp; Set New Password</h3>
-        <p class="text-xs opacity-70 mb-4">Enter the 6-digit code sent to <strong>${escapeHtml(emailVal)}</strong> along with your new password.</p>
-        <form onsubmit="submitPasswordReset(event)" class="space-y-3.5">
-          <input id="fp-otp" type="text" inputmode="numeric" maxlength="6" required placeholder="6-digit OTP"
-            class="w-full px-3.5 py-2.5 rounded-xl border text-center text-lg font-mono tracking-widest focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          <input id="fp-pass" type="password" required minlength="4" maxlength="10" placeholder="New password (4-10 chars)"
-            class="w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl surface-card text-sm font-semibold">Cancel</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold">Verify &amp; Reset</button>
-          </div>
-        </form>
-      `);
-    }
-
-    function submitPasswordReset(e) {
-      e.preventDefault();
-      const enteredOtp = (document.getElementById('fp-otp')?.value || '').trim();
-      if (!pendingResetOtp || enteredOtp !== pendingResetOtp) {
-        showToast('Invalid 6-digit OTP. Password not changed.', 'error');
-        return;
-      }
-      const newPass = document.getElementById('fp-pass').value;
-      if (newPass.length < 4 || newPass.length > 10) {
-        showToast('Password must be 4 to 10 characters', 'error');
-        return;
-      }
-      state.landlord.password = newPass;
-      pendingResetOtp = null;
-      pendingResetEmail = null;
-      saveState();
-      playSfx('success');
-      closeModal();
-      showToast('OTP verified! Password updated successfully.', 'success');
     }
 
     function handleTenantLogin(e) {
@@ -1444,7 +1409,7 @@
             </div>
             <div>
               <label class="block text-xs font-semibold opacity-75 mb-1">Member</label>
-              <input id="nt-member" type="text" required placeholder="e.g. 2 Members" class="w-full px-3.5 py-2 rounded-xl border text-sm" />
+              <input id="nt-member" type="text" inputmode="numeric" required placeholder="e.g. 2" class="w-full px-3.5 py-2 rounded-xl border text-sm" />
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1530,7 +1495,7 @@
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div><label class="block text-xs font-semibold opacity-75 mb-1">Phone</label><input id="et-phone" type="tel" required value="${escapeHtml(tn.phone)}" class="w-full px-3 py-2 rounded-xl border text-sm" /></div>
-            <div><label class="block text-xs font-semibold opacity-75 mb-1">Member</label><input id="et-member" type="text" required value="${escapeHtml(tn.member || '')}" class="w-full px-3 py-2 rounded-xl border text-sm" /></div>
+            <div><label class="block text-xs font-semibold opacity-75 mb-1">Member</label><input id="et-member" type="text" inputmode="numeric" required value="${escapeHtml((tn.member || '').replace(/\D/g, ''))}" placeholder="e.g. 2" class="w-full px-3 py-2 rounded-xl border text-sm" /></div>
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div><label class="block text-xs font-semibold opacity-75 mb-1">Starting Date</label><input id="et-start" type="date" required value="${tn.startDate}" class="w-full px-3 py-2 rounded-xl border text-sm" /></div>
@@ -1972,39 +1937,25 @@
               <button onclick="openPayEditModal('${b.id}')" class="px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold">Pay</button>
               <button onclick="openEditBillModal('${b.id}')" class="px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 text-[11px] font-semibold">Edit</button>
               <button onclick="downloadLedgerReceiptPDF('${b.id}')" class="px-2 py-1 rounded-lg bg-blue-500/15 hover:bg-blue-500/25 text-blue-700 dark:text-blue-300 text-[11px] font-semibold">Receipt PDF</button>
+              <button onclick="deleteBill('${b.id}')" class="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 inline-flex items-center justify-center" title="Delete Bill" aria-label="Delete Bill">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+              </button>
             </div>
-            <button onclick="deleteBill('${b.id}')"
-  class="p-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400"
-  title="Delete Bill">
-  <svg class="w-4 h-4" fill="none" stroke="currentColor"
-    stroke-width="2" viewBox="0 0 24 24">
-    <path stroke-linecap="round" stroke-linejoin="round"
-      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-  </svg>
-</button>
           </td>
         </tr>
       `).join('');
     }
-window.deleteBill = function(billId) {
-    const bill = state.bills.find(b => String(b.id) === String(billId));
 
-    if (!bill) {
-        alert("Bill not found!");
-        return;
+    function deleteBill(billId) {
+      playSfx('click');
+      state.bills = state.bills.filter(b => b.id !== billId);
+      saveState();
+      renderLandlordDashboard();
+      showToast('Bill deleted from ledger', 'info');
     }
 
-    if (!confirm("Are you sure you want to delete this bill?")) return;
-
-    state.bills = state.bills.filter(
-        b => String(b.id) !== String(billId)
-    );
-
-    saveState();
-    renderLandlordDashboard();
-    showToast("Bill deleted successfully!", "success");
-};
-}
     function statusBadge(status) {
       const map = {
         'Paid': 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200',
@@ -2552,21 +2503,29 @@ window.deleteBill = function(billId) {
       return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val.trim());
     }
 
+    function isValidMemberNum(val) {
+      return /^\d+$/.test(val.trim());
+    }
+
     function attachLiveValidation(el, rule) {
       if (!el || el.dataset.valBound === '1') return;
       el.dataset.valBound = '1';
       el.addEventListener('input', () => {
-        const v = el.value;
         if (rule === 'alpha') {
-          setFieldValidation(el, isValidAlphaName(v));
+          el.value = el.value.replace(/[^A-Za-z ]/g, '');
+          setFieldValidation(el, isValidAlphaName(el.value));
         } else if (rule === 'phone') {
-          setFieldValidation(el, isValidPhone10(v));
+          el.value = el.value.replace(/\D/g, '').slice(0, 10);
+          setFieldValidation(el, isValidPhone10(el.value));
+        } else if (rule === 'number') {
+          el.value = el.value.replace(/\D/g, '');
+          setFieldValidation(el, isValidMemberNum(el.value));
         } else if (rule === 'email') {
-          setFieldValidation(el, isValidEmailFmt(v));
+          setFieldValidation(el, isValidEmailFmt(el.value));
         } else if (rule === 'pass') {
-          setFieldValidation(el, v.length >= 4 && v.length <= 10);
+          setFieldValidation(el, el.value.length >= 4 && el.value.length <= 10);
         } else if (rule === 'key') {
-          setFieldValidation(el, v.trim().length >= 3 && v.trim().length <= 10);
+          setFieldValidation(el, el.value.trim().length >= 3 && el.value.trim().length <= 10);
         }
       });
     }
@@ -2584,9 +2543,11 @@ window.deleteBill = function(billId) {
     function bindModalValidations() {
       attachLiveValidation(document.getElementById('nt-name'), 'alpha');
       attachLiveValidation(document.getElementById('nt-phone'), 'phone');
+      attachLiveValidation(document.getElementById('nt-member'), 'number');
       attachLiveValidation(document.getElementById('nt-key'), 'key');
       attachLiveValidation(document.getElementById('et-name'), 'alpha');
       attachLiveValidation(document.getElementById('et-phone'), 'phone');
+      attachLiveValidation(document.getElementById('et-member'), 'number');
       attachLiveValidation(document.getElementById('et-key'), 'key');
       attachLiveValidation(document.getElementById('ep-name'), 'alpha');
       attachLiveValidation(document.getElementById('ep-phone'), 'phone');
