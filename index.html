@@ -225,11 +225,6 @@
               Create Account
             </button>
           </div>
-          <div class="pt-3 border-t border-slate-200/70 dark:border-slate-700/70">
-            <button type="button" onclick="fillDemoLandlord()" class="w-full py-2 rounded-xl surface-card text-xs font-semibold apple-btn">
-              ⚡ Demo Landlord (9876543210 / demo123)
-            </button>
-          </div>
         </form>
 
         <!-- LANDLORD CREATE ACCOUNT -->
@@ -311,14 +306,6 @@
           <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm apple-btn" data-i18n="btnTenantLogin">
             Login to Tenant Portal
           </button>
-          <div class="pt-3 border-t border-slate-200/70 dark:border-slate-700/70 grid grid-cols-2 gap-2">
-            <button type="button" onclick="fillDemoTenant('res')" class="py-2 rounded-xl surface-card text-[11px] font-semibold apple-btn">
-              ⚡ Demo R-101 (Res)
-            </button>
-            <button type="button" onclick="fillDemoTenant('com')" class="py-2 rounded-xl surface-card text-[11px] font-semibold apple-btn">
-              ⚡ Demo S-04 (Com)
-            </button>
-          </div>
         </form>
       </div>
     </div>
@@ -506,9 +493,6 @@
       <div class="flex flex-wrap items-center justify-center gap-2.5">
         <button type="button" onclick="openHelpDeskModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold apple-btn">
           🛟 Help Desk
-        </button>
-        <button type="button" onclick="openApkDownloadModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold apple-btn">
-          📱 Download APK (Demo)
         </button>
       </div>
     </div>
@@ -742,18 +726,13 @@
 
     // ==================== HELP DESK & DEMO APK MODAL ====================
     function openHelpDeskModal() {
-      const ll = state.landlord || {};
       openModal(`
         <h3 class="text-lg font-bold mb-1">🛟 Help Desk</h3>
         <p class="text-xs opacity-70 mb-4">Need assistance with Tenant Portal, OTP emails, or billing?</p>
         <div class="space-y-3 text-sm">
           <div class="surface-card rounded-2xl p-3.5">
-            <p class="text-xs opacity-60">Support Phone</p>
-            <p class="font-semibold">${escapeHtml(ll.phone || '9876543210')}</p>
-          </div>
-          <div class="surface-card rounded-2xl p-3.5">
             <p class="text-xs opacity-60">Support Email</p>
-            <p class="font-semibold">${escapeHtml(ll.email || 'support@tenantportal.in')}</p>
+            <p class="font-semibold">yasheditverse@gmail.com</p>
           </div>
           <div class="surface-card rounded-2xl p-3.5 text-xs opacity-80">
             Timing: Mon–Sat, 9:00 AM – 7:00 PM IST
@@ -761,29 +740,6 @@
         </div>
         <div class="flex justify-end pt-4">
           <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl surface-card text-sm font-semibold">Close</button>
-        </div>
-      `);
-    }
-
-    function openApkDownloadModal() {
-      openModal(`
-        <h3 class="text-lg font-bold mb-1">📱 Mobile App / Demo APK</h3>
-        <p class="text-xs opacity-70 mb-4">Test Tenant Portal on Android mobile:</p>
-        <div class="space-y-3 text-xs leading-relaxed">
-          <div class="surface-card rounded-2xl p-3.5">
-            <strong class="block text-sm mb-1">Option 1: Add to Home Screen (Instant Demo)</strong>
-            Open this page in Chrome on Android → tap <strong>⋮ Menu</strong> → <strong>Add to Home screen / Install app</strong>. It runs full-screen like an APK.
-          </div>
-          <div class="surface-card rounded-2xl p-3.5">
-            <strong class="block text-sm mb-1">Option 2: Build Installable .APK File</strong>
-            Host <code class="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-700">tenant-portal.html</code> on Netlify / GitHub Pages and convert the URL to a downloadable <code class="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-700">.apk</code> via <strong>WebIntoApp</strong> or <strong>PWABuilder</strong>.
-          </div>
-          <div class="surface-card rounded-2xl p-3 text-[11px] text-amber-600 dark:text-amber-400">
-            Note: Minimum 10–20 kbps internet connection is required for EmailJS OTP and PDF sync.
-          </div>
-        </div>
-        <div class="flex justify-end pt-4">
-          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold">Got It</button>
         </div>
       `);
     }
@@ -1095,28 +1051,6 @@
       } else {
         showToast('Invalid Phone/Email or Password', 'error');
       }
-    }
-
-    function fillDemoLandlord() {
-      playSfx('click');
-      const ll = state.landlord;
-      document.getElementById('login-identifier').value = ll.phone;
-      document.getElementById('login-password').value = ll.password;
-      showToast('Demo landlord credentials filled', 'info');
-    }
-
-    function fillDemoTenant(kind) {
-      playSfx('click');
-      if (kind === 'res') {
-        document.getElementById('t-login-phone').value = '9811122233';
-        document.getElementById('t-login-unit').value = 'R-101';
-        document.getElementById('t-login-key').value = 'RES101';
-      } else {
-        document.getElementById('t-login-phone').value = '9822233344';
-        document.getElementById('t-login-unit').value = 'S-04';
-        document.getElementById('t-login-key').value = 'COM04';
-      }
-      showToast('Demo tenant credentials filled', 'info');
     }
 
     async function handleLandlordRegister(e) {
@@ -2645,7 +2579,7 @@
     // Enforce duplicate phone/email + format checks on Create Account
     const _origHandleLandlordRegister = handleLandlordRegister;
     handleLandlordRegister = async function (e) {
-      e.preventDefault();
+      if (e && typeof e.preventDefault === 'function') e.preventDefault();
       const nameEl = document.getElementById('reg-name');
       const phoneEl = document.getElementById('reg-phone');
       const emailEl = document.getElementById('reg-email');
