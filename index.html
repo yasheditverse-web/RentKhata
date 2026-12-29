@@ -1986,19 +1986,24 @@
         </tr>
       `).join('');
     }
-function deleteBill(billId) {
-  playSfx('click');
+window.deleteBill = function(billId) {
+    const bill = state.bills.find(b => String(b.id) === String(billId));
 
-  const bill = state.bills.find(b => b.id === billId);
-  if (!bill) return;
+    if (!bill) {
+        alert("Bill not found!");
+        return;
+    }
 
-  if (!confirm('Are you sure you want to delete this bill?')) return;
+    if (!confirm("Are you sure you want to delete this bill?")) return;
 
-  state.bills = state.bills.filter(b => b.id !== billId);
+    state.bills = state.bills.filter(
+        b => String(b.id) !== String(billId)
+    );
 
-  saveState();
-  renderLandlordDashboard();
-  showToast('Bill deleted from ledger', 'info');
+    saveState();
+    renderLandlordDashboard();
+    showToast("Bill deleted successfully!", "success");
+};
 }
     function statusBadge(status) {
       const map = {
