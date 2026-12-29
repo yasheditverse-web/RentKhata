@@ -1986,7 +1986,20 @@
         </tr>
       `).join('');
     }
+function deleteBill(billId) {
+  playSfx('click');
 
+  const bill = state.bills.find(b => b.id === billId);
+  if (!bill) return;
+
+  if (!confirm('Are you sure you want to delete this bill?')) return;
+
+  state.bills = state.bills.filter(b => b.id !== billId);
+
+  saveState();
+  renderLandlordDashboard();
+  showToast('Bill deleted from ledger', 'info');
+}
     function statusBadge(status) {
       const map = {
         'Paid': 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200',
