@@ -193,95 +193,132 @@
 
       <!-- LANDLORD AUTH -->
       <div id="landlord-auth-panel">
+        <!-- LANDLORD LOGIN -->
         <form id="landlord-login-form" onsubmit="handleLandlordLogin(event)" class="space-y-4">
           <div>
             <label class="block text-xs font-semibold text-slate-500 dark:text-slate-300 mb-1.5" data-i18n="lblPhoneEmail">Phone Number / Email ID</label>
-            <input id="login-identifier" type="text" required placeholder="9876543210 or rajesh@example.in"
+            <input id="login-identifier" type="text" required placeholder="9876543210 or email@domain.com"
               class="w-full px-4 py-2.5 rounded-xl border focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
           </div>
           <div>
             <div class="flex items-center justify-between mb-1.5">
               <label class="block text-xs font-semibold text-slate-500 dark:text-slate-300" data-i18n="lblPassword">Password</label>
-              <button type="button" onclick="openForgotPasswordModal()" class="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline" data-i18n="btnForgot">
+              <button type="button" onclick="openForgotPasswordModal()" class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline" data-i18n="btnForgot">
                 Forgot Password?
               </button>
             </div>
-            <input id="login-password" type="password" required placeholder="••••••••"
-              class="w-full px-4 py-2.5 rounded-xl border focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
+            <div class="relative">
+              <input id="login-password" type="password" required placeholder="••••••••"
+                class="w-full px-4 py-2.5 pr-10 rounded-xl border focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
+              <button type="button" onclick="togglePasswordVisibility('login-password', this)" aria-label="Show password"
+                class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">
+                👁️
+              </button>
+            </div>
           </div>
-          <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 dark:bg-blue-600 hover:opacity-95 text-white font-semibold text-sm shadow-md apple-btn" data-i18n="btnLogin">
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 dark:bg-blue-600 hover:opacity-95 text-white text-sm font-semibold shadow-sm apple-btn" data-i18n="btnLogin">
             Login
           </button>
-
-          <p class="text-center text-xs opacity-80 pt-1">
+          <div class="text-center text-xs text-slate-500 dark:text-slate-400 pt-1">
             <span data-i18n="noAccount">Don't have an account?</span>
             <button type="button" onclick="toggleLandlordMode(true)" class="font-semibold text-blue-600 dark:text-blue-400 hover:underline ml-1" data-i18n="btnCreateAcc">
               Create Account
             </button>
-          </p>
+          </div>
+          <div class="pt-3 border-t border-slate-200/70 dark:border-slate-700/70">
+            <button type="button" onclick="fillDemoLandlord()" class="w-full py-2 rounded-xl surface-card text-xs font-semibold apple-btn">
+              ⚡ Demo Landlord (9876543210 / demo123)
+            </button>
+          </div>
         </form>
 
-        <form id="landlord-register-form" onsubmit="handleLandlordRegister(event)" class="space-y-3 hidden">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold opacity-75 mb-1" data-i18n="lblName">Name</label>
-              <input id="reg-name" type="text" required placeholder="Full Name" class="w-full px-3.5 py-2 rounded-xl border text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold opacity-75 mb-1" data-i18n="lblPhone">Phone Number</label>
-              <input id="reg-phone" type="tel" required placeholder="98XXXXXXXX" class="w-full px-3.5 py-2 rounded-xl border text-sm" />
-            </div>
+        <!-- LANDLORD CREATE ACCOUNT -->
+        <form id="landlord-register-form" onsubmit="handleLandlordRegister(event)" class="hidden space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-300 mb-1" data-i18n="lblName">Name</label>
+            <input id="reg-name" type="text" required placeholder="Full Name (alphabets only)"
+              class="w-full px-4 py-2 rounded-xl border focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold opacity-75 mb-1" data-i18n="lblEmail">Email ID</label>
-              <input id="reg-email" type="email" required placeholder="you@example.in" class="w-full px-3.5 py-2 rounded-xl border text-sm" />
+              <label class="block text-xs font-semibold text-slate-500 dark:text-slate-300 mb-1" data-i18n="lblPhone">Phone Number</label>
+              <input id="reg-phone" type="tel" required maxlength="10" placeholder="10-digit number"
+                class="w-full px-4 py-2 rounded-xl border focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
             </div>
             <div>
-              <label class="block text-xs font-semibold opacity-75 mb-1" data-i18n="lblHouse">House Number</label>
-              <input id="reg-house" type="text" required placeholder="e.g. H-42, Sector 14" class="w-full px-3.5 py-2 rounded-xl border text-sm" />
+              <label class="block text-xs font-semibold text-slate-500 dark:text-slate-300 mb-1" data-i18n="lblHouse">House Number</label>
+              <input id="reg-house" type="text" required placeholder="H-42, Sector 14"
+                class="w-full px-4 py-2 rounded-xl border focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
             </div>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold opacity-75 mb-1" data-i18n="lblCreatePass">Create Password</label>
-              <input id="reg-pass" type="password" required minlength="4" maxlength="10" placeholder="4-10 chars" class="w-full px-3.5 py-2 rounded-xl border text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold opacity-75 mb-1" data-i18n="lblConfirmPass">Confirm Password</label>
-              <input id="reg-confirm" type="password" required minlength="4" maxlength="10" placeholder="Repeat password" class="w-full px-3.5 py-2 rounded-xl border text-sm" />
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-300 mb-1" data-i18n="lblEmail">Email ID</label>
+            <input id="reg-email" type="email" required placeholder="you@example.com"
+              class="w-full px-4 py-2 rounded-xl border focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-300 mb-1" data-i18n="lblCreatePass">Create Password</label>
+            <div class="relative">
+              <input id="reg-pass" type="password" required minlength="4" maxlength="10" placeholder="Enter your password"
+                class="w-full px-4 py-2 pr-10 rounded-xl border focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
+              <button type="button" onclick="togglePasswordVisibility('reg-pass', this)" aria-label="Show password"
+                class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 dark:text-slate-400">
+                👁️
+              </button>
             </div>
           </div>
-          <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-md apple-btn mt-1" data-i18n="btnCreateAcc">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-300 mb-1" data-i18n="lblConfirmPass">Confirm Password</label>
+            <div class="relative">
+              <input id="reg-confirm" type="password" required minlength="4" maxlength="10" placeholder="Confirm your password"
+                class="w-full px-4 py-2 pr-10 rounded-xl border focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
+              <button type="button" onclick="togglePasswordVisibility('reg-confirm', this)" aria-label="Show password"
+                class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 dark:text-slate-400">
+                👁️
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm apple-btn" data-i18n="btnCreateAcc">
             Create Account
           </button>
-          <p class="text-center text-xs opacity-80 pt-1">
+          <div class="text-center text-xs text-slate-500 dark:text-slate-400 pt-1">
             <span data-i18n="alreadyReg">Already registered?</span>
             <button type="button" onclick="toggleLandlordMode(false)" class="font-semibold text-blue-600 dark:text-blue-400 hover:underline ml-1" data-i18n="btnBackLogin">
               Back to Login
             </button>
-          </p>
+          </div>
         </form>
       </div>
 
       <!-- TENANT AUTH -->
       <div id="tenant-auth-panel" class="hidden">
-        <form id="tenant-login-form" onsubmit="handleTenantLogin(event)" class="space-y-4">
+        <form onsubmit="handleTenantLogin(event)" class="space-y-4">
           <div>
-            <label class="block text-xs font-semibold opacity-75 mb-1.5" data-i18n="lblTenantMobile">Tenant Mobile Number</label>
-            <input id="t-login-phone" type="tel" required placeholder="e.g. 9811122233" class="w-full px-4 py-2.5 rounded-xl border text-sm" />
+            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-300 mb-1.5" data-i18n="lblTenantMobile">Tenant Mobile Number</label>
+            <input id="t-login-phone" type="tel" required maxlength="10" placeholder="9811122233"
+              class="w-full px-4 py-2.5 rounded-xl border focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-semibold opacity-75 mb-1.5" data-i18n="lblUnitNo">Room / Shop Number</label>
-            <input id="t-login-unit" type="text" required placeholder="e.g. R-101 or S-04" class="w-full px-4 py-2.5 rounded-xl border text-sm" />
+            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-300 mb-1.5" data-i18n="lblUnitNo">Room / Shop Number</label>
+            <input id="t-login-unit" type="text" required placeholder="R-101 or S-04"
+              class="w-full px-4 py-2.5 rounded-xl border focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm uppercase" />
           </div>
           <div>
-            <label class="block text-xs font-semibold opacity-75 mb-1.5" data-i18n="lblSecretKey">Secret Key (provided by Landlord/Owner)</label>
-            <input id="t-login-key" type="text" required minlength="3" maxlength="10" placeholder="e.g. RES101 (3-10 chars)" class="w-full px-4 py-2.5 rounded-xl border text-sm font-mono uppercase" />
+            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-300 mb-1.5" data-i18n="lblSecretKey">Secret Key (provided by Landlord/Owner)</label>
+            <input id="t-login-key" type="text" required minlength="3" maxlength="10" placeholder="Enter secret key"
+              class="w-full px-4 py-2.5 rounded-xl border focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-mono uppercase" />
           </div>
-          <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 dark:bg-blue-600 text-white font-semibold text-sm shadow-md apple-btn" data-i18n="btnTenantLogin">
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm apple-btn" data-i18n="btnTenantLogin">
             Login to Tenant Portal
           </button>
+          <div class="pt-3 border-t border-slate-200/70 dark:border-slate-700/70 grid grid-cols-2 gap-2">
+            <button type="button" onclick="fillDemoTenant('res')" class="py-2 rounded-xl surface-card text-[11px] font-semibold apple-btn">
+              ⚡ Demo R-101 (Res)
+            </button>
+            <button type="button" onclick="fillDemoTenant('com')" class="py-2 rounded-xl surface-card text-[11px] font-semibold apple-btn">
+              ⚡ Demo S-04 (Com)
+            </button>
+          </div>
         </form>
       </div>
     </div>
@@ -452,6 +489,30 @@
 
   <!-- Printable / PDF Area -->
   <div id="print-area" class="hidden"></div>
+
+  <!-- Low Internet / Offline Error Banner -->
+  <div id="low-net-banner" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-[95] px-4 py-2.5 rounded-2xl bg-rose-600 text-white text-xs sm:text-sm font-semibold shadow-2xl flex items-center gap-2 max-w-[92vw]">
+    <span>⚠️</span>
+    <span id="low-net-msg">Low Internet Error: Minimum 10–20 kbps connection required.</span>
+    <button type="button" onclick="checkNetworkSpeed(true)" class="ml-2 px-2 py-0.5 rounded-lg bg-white/20 hover:bg-white/30 text-[11px]">Retry</button>
+  </div>
+
+  <!-- Black Footer: Help Desk & APK Download -->
+  <footer class="mt-10 bg-black text-white border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+      <div class="text-slate-400 text-center sm:text-left">
+        <span class="font-semibold text-white">Tenant Portal</span> · © 2026 All rights reserved
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-2.5">
+        <button type="button" onclick="openHelpDeskModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold apple-btn">
+          🛟 Help Desk
+        </button>
+        <button type="button" onclick="openApkDownloadModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold apple-btn">
+          📱 Download APK (Demo)
+        </button>
+      </div>
+    </div>
+  </footer>
 
   <script>
     // ==================== I18N (EN / HINDI) ====================
@@ -660,8 +721,97 @@
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
           osc.start(now);
           osc.stop(now + 0.03);
+        } else if (type === 'type') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(740, now);
+          osc.frequency.exponentialRampToValueAtTime(420, now + 0.018);
+          gain.gain.setValueAtTime(0.025, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.02);
+          osc.start(now);
+          osc.stop(now + 0.022);
         }
       } catch (e) {}
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName) || '';
+      if ((tag === 'INPUT' || tag === 'TEXTAREA') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        playSfx('type');
+      }
+    });
+
+    // ==================== HELP DESK & DEMO APK MODAL ====================
+    function openHelpDeskModal() {
+      const ll = state.landlord || {};
+      openModal(`
+        <h3 class="text-lg font-bold mb-1">🛟 Help Desk</h3>
+        <p class="text-xs opacity-70 mb-4">Need assistance with Tenant Portal, OTP emails, or billing?</p>
+        <div class="space-y-3 text-sm">
+          <div class="surface-card rounded-2xl p-3.5">
+            <p class="text-xs opacity-60">Support Phone</p>
+            <p class="font-semibold">${escapeHtml(ll.phone || '9876543210')}</p>
+          </div>
+          <div class="surface-card rounded-2xl p-3.5">
+            <p class="text-xs opacity-60">Support Email</p>
+            <p class="font-semibold">${escapeHtml(ll.email || 'support@tenantportal.in')}</p>
+          </div>
+          <div class="surface-card rounded-2xl p-3.5 text-xs opacity-80">
+            Timing: Mon–Sat, 9:00 AM – 7:00 PM IST
+          </div>
+        </div>
+        <div class="flex justify-end pt-4">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl surface-card text-sm font-semibold">Close</button>
+        </div>
+      `);
+    }
+
+    function openApkDownloadModal() {
+      openModal(`
+        <h3 class="text-lg font-bold mb-1">📱 Mobile App / Demo APK</h3>
+        <p class="text-xs opacity-70 mb-4">Test Tenant Portal on Android mobile:</p>
+        <div class="space-y-3 text-xs leading-relaxed">
+          <div class="surface-card rounded-2xl p-3.5">
+            <strong class="block text-sm mb-1">Option 1: Add to Home Screen (Instant Demo)</strong>
+            Open this page in Chrome on Android → tap <strong>⋮ Menu</strong> → <strong>Add to Home screen / Install app</strong>. It runs full-screen like an APK.
+          </div>
+          <div class="surface-card rounded-2xl p-3.5">
+            <strong class="block text-sm mb-1">Option 2: Build Installable .APK File</strong>
+            Host <code class="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-700">tenant-portal.html</code> on Netlify / GitHub Pages and convert the URL to a downloadable <code class="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-700">.apk</code> via <strong>WebIntoApp</strong> or <strong>PWABuilder</strong>.
+          </div>
+          <div class="surface-card rounded-2xl p-3 text-[11px] text-amber-600 dark:text-amber-400">
+            Note: Minimum 10–20 kbps internet connection is required for EmailJS OTP and PDF sync.
+          </div>
+        </div>
+        <div class="flex justify-end pt-4">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold">Got It</button>
+        </div>
+      `);
+    }
+
+    // ==================== LOW-INTERNET GUARD (10-20 KBPS) ====================
+    function checkNetworkSpeed(showOkToast = false) {
+      const banner = document.getElementById('low-net-banner');
+      const msg = document.getElementById('low-net-msg');
+      if (!banner || !msg) return;
+      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      const offline = !navigator.onLine;
+      // downlink is in Mbps; 0.02 Mbps = 20 kbps
+      const tooSlow = conn && typeof conn.downlink === 'number' && conn.downlink > 0 && conn.downlink < 0.02;
+      if (offline || tooSlow) {
+        msg.textContent = offline
+          ? 'No Internet Connection! Please connect (min 10–20 kbps required).'
+          : `Low Internet Speed (${Math.round(conn.downlink * 1000)} kbps). Minimum 10–20 kbps required.`;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+        if (showOkToast) showToast('Internet connection is OK', 'success');
+      }
+    }
+
+    window.addEventListener('online', () => checkNetworkSpeed(false));
+    window.addEventListener('offline', () => checkNetworkSpeed(false));
+    if (navigator.connection && navigator.connection.addEventListener) {
+      navigator.connection.addEventListener('change', () => checkNetworkSpeed(false));
     }
 
     let lastScrollSfx = 0;
@@ -945,6 +1095,28 @@
       } else {
         showToast('Invalid Phone/Email or Password', 'error');
       }
+    }
+
+    function fillDemoLandlord() {
+      playSfx('click');
+      const ll = state.landlord;
+      document.getElementById('login-identifier').value = ll.phone;
+      document.getElementById('login-password').value = ll.password;
+      showToast('Demo landlord credentials filled', 'info');
+    }
+
+    function fillDemoTenant(kind) {
+      playSfx('click');
+      if (kind === 'res') {
+        document.getElementById('t-login-phone').value = '9811122233';
+        document.getElementById('t-login-unit').value = 'R-101';
+        document.getElementById('t-login-key').value = 'RES101';
+      } else {
+        document.getElementById('t-login-phone').value = '9822233344';
+        document.getElementById('t-login-unit').value = 'S-04';
+        document.getElementById('t-login-key').value = 'COM04';
+      }
+      showToast('Demo tenant credentials filled', 'info');
     }
 
     async function handleLandlordRegister(e) {
@@ -1236,18 +1408,26 @@
                 <span>Rent: <strong>${formatINR(tn.rent)}</strong></span>
                 <button onclick="copyKey('${escapeHtml(tn.secretKey)}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-200/70 dark:bg-slate-700 font-mono font-semibold" title="Copy Secret Key">
                   Key: ${escapeHtml(tn.secretKey)} 📋
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                </button>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
               <button onclick="openGenerateBillModal('${tn.id}')" class="py-2 px-1.5 rounded-xl bg-slate-900 dark:bg-blue-600 text-white text-[11px] font-semibold apple-btn">
                 ${t('btnGenerateBill')}
               </button>
               <button onclick="${latestBill ? `openEditBillModal('${latestBill.id}')` : `showToast('No bill yet','info')`}" class="py-2 px-1.5 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[11px] font-semibold apple-btn">
                 ${t('btnEditBill')}
               </button>
-              <button onclick="openQuickResponseModal('${tn.id}', '${latestBill ? latestBill.id : ''}')" class="py-2 px-1.5 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold apple-btn">
-                ⚡ Quick
+              <button onclick="${latestBill ? `downloadBillPDF('${latestBill.id}')` : `showToast('No bill yet','info')`}" class="py-2 px-1.5 rounded-xl bg-blue-500/15 text-blue-700 dark:text-blue-300 text-[11px] font-semibold apple-btn" title="Download PDF">
+                📄 PDF
               </button>
-              <button onclick="deleteTenant('${tn.id}')" class="py-2 px-1.5 rounded-xl bg-rose-500/15 text-rose-700 dark:text-rose-300 text-[11px] font-semibold apple-btn">
-                🗑️ ${t('btnDelete')}
+              <button onclick="openQuickResponseModal('${tn.id}', '${latestBill ? latestBill.id : ''}')" class="py-2 px-1.5 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold apple-btn" title="WhatsApp Share">
+                💬 Share
+              </button>
+              <button onclick="deleteTenant('${tn.id}')" class="py-2 px-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 flex items-center justify-center apple-btn" title="Delete Tenant" aria-label="Delete Tenant">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
               </button>
             </div>
           </div>
@@ -1360,7 +1540,7 @@
             </div>
             <div>
               <label class="block text-xs font-semibold opacity-75 mb-1">Secret Key</label>
-              <input id="nt-key" type="text" required minlength="3" maxlength="10" placeholder="KEY103 (3-10 chars)" class="w-full px-3.5 py-2 rounded-xl border text-sm font-mono uppercase" />
+              <input id="nt-key" type="text" required minlength="3" maxlength="10" placeholder="Enter secret key" class="w-full px-3.5 py-2 rounded-xl border text-sm font-mono uppercase" />
             </div>
           </div>
           <details class="rounded-xl border border-slate-300/60 dark:border-slate-700 p-3">
@@ -1428,7 +1608,7 @@
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div><label class="block text-xs font-semibold opacity-75 mb-1">Other Charge (₹)</label><input id="et-other" type="number" min="0" required value="${tn.otherCharge || 0}" class="w-full px-3 py-2 rounded-xl border text-sm" /></div>
-            <div><label class="block text-xs font-semibold opacity-75 mb-1">Secret Key</label><input id="et-key" type="text" required minlength="3" maxlength="10" value="${escapeHtml(tn.secretKey)}" placeholder="3-10 chars" class="w-full px-3 py-2 rounded-xl border text-sm font-mono uppercase" /></div>
+            <div><label class="block text-xs font-semibold opacity-75 mb-1">Secret Key</label><input id="et-key" type="text" required minlength="3" maxlength="10" value="${escapeHtml(tn.secretKey)}" placeholder="Enter secret key" class="w-full px-3 py-2 rounded-xl border text-sm font-mono uppercase" /></div>
           </div>
           <div>
             <label class="block text-xs font-semibold opacity-75 mb-1">Description</label>
@@ -1527,7 +1707,7 @@
                 <input id="gb-curr-read" type="number" min="0" required placeholder="Enter current reading" oninput="recalcBill('${tn.id}')" class="w-full px-3.5 py-2 rounded-xl border text-sm" />
               </div>
               <div>
-                <label class="block text-xs font-semibold opacity-75 mb-1">Previous Reading (Auto)</label>
+                <label class="block text-xs font-semibold opacity-75 mb-1">Previous Reading</label>
                 <input id="gb-prev-read" type="number" min="0" required value="${defaultPrevReading}" placeholder="Enter previous reading" oninput="recalcBill('${tn.id}')" class="w-full px-3.5 py-2 rounded-xl border text-sm" />
               </div>
             </div>
@@ -1548,17 +1728,17 @@
               <input id="gb-adv" type="number" min="0" required value="${defaultAdvPay}" oninput="recalcBill('${tn.id}')" class="w-full px-3.5 py-2 rounded-xl border text-sm" />
             </div>
           </div>
-          ${carryNote ? `<div class="text-[11px] font-medium px-3 py-1.5 rounded-xl bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/20">ℹ️ ${escapeHtml(carryNote)}</div>` : ''}
+          ${carryNote ? `<p class="text-[11px] font-medium text-blue-600 dark:text-blue-400">ℹ️ ${escapeHtml(carryNote)}</p>` : ''}
 
-          <div id="gb-calc-box" class="calc-box rounded-2xl p-4 text-xs space-y-1 font-mono"></div>
-
-          <div class="space-y-2">
-            <label class="block text-xs font-semibold opacity-75">Upload Meter Image (Optional)</label>
-            <input id="gb-file" type="file" accept="image/*" onchange="handleMeterUpload(event)" class="w-full text-xs" />
-            <div id="gb-preview-wrap" class="hidden">
-              <img id="gb-preview" src="" alt="Meter preview" class="max-h-40 w-full object-contain rounded-xl border border-slate-300/60" />
+          <div>
+            <label class="block text-xs font-semibold opacity-75 mb-1">Upload Meter Image (Optional)</label>
+            <input type="file" accept="image/*" onchange="handleMeterUpload(event)" class="w-full text-xs" />
+            <div id="gb-preview-wrap" class="hidden mt-2">
+              <img id="gb-preview" alt="Meter Preview" class="max-h-40 rounded-xl border object-contain" />
             </div>
           </div>
+
+          <div id="gb-calc-box" class="calc-box rounded-2xl p-3.5 text-xs space-y-1"></div>
 
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl surface-card text-sm font-semibold">Cancel</button>
@@ -1567,6 +1747,63 @@
         </form>
       `);
       recalcBill(tn.id);
+    }
+
+    function openForgotVerifyModal(emailVal) {
+      openModal(`
+        <h3 class="text-lg font-bold mb-1">Verify OTP &amp; Set New Password</h3>
+        <p class="text-xs opacity-70 mb-4">Enter the 6-digit code sent to <strong>${escapeHtml(emailVal)}</strong> along with your new password.</p>
+        <form onsubmit="submitPasswordReset(event)" class="space-y-3.5">
+          <input id="fp-otp" type="text" inputmode="numeric" maxlength="6" required placeholder="6-digit OTP"
+            class="w-full px-3.5 py-2.5 rounded-xl border text-center text-lg font-mono tracking-widest focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <div class="relative">
+            <input id="fp-pass" type="password" required minlength="4" maxlength="10" placeholder="Enter your password"
+              class="w-full px-3.5 py-2.5 pr-10 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <button type="button" onclick="togglePasswordVisibility('fp-pass', this)" aria-label="Show password"
+              class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 dark:text-slate-400">
+              👁️
+            </button>
+          </div>
+          <div class="relative">
+            <input id="fp-confirm" type="password" required minlength="4" maxlength="10" placeholder="Confirm your password"
+              class="w-full px-3.5 py-2.5 pr-10 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <button type="button" onclick="togglePasswordVisibility('fp-confirm', this)" aria-label="Show password"
+              class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 dark:text-slate-400">
+              👁️
+            </button>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl surface-card text-sm font-semibold">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold">Verify &amp; Reset</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitPasswordReset(e) {
+      e.preventDefault();
+      const enteredOtp = (document.getElementById('fp-otp')?.value || '').trim();
+      if (!pendingResetOtp || enteredOtp !== pendingResetOtp) {
+        showToast('Invalid 6-digit OTP. Password not changed.', 'error');
+        return;
+      }
+      const newPass = document.getElementById('fp-pass').value;
+      const confirmPass = document.getElementById('fp-confirm').value;
+      if (newPass.length < 4 || newPass.length > 10) {
+        showToast('Password must be 4 to 10 characters', 'error');
+        return;
+      }
+      if (newPass !== confirmPass) {
+        showToast('New Password and Confirm Password do not match', 'error');
+        return;
+      }
+      state.landlord.password = newPass;
+      pendingResetOtp = null;
+      pendingResetEmail = null;
+      saveState();
+      playSfx('success');
+      closeModal();
+      showToast('OTP verified! Password updated successfully.', 'success');
     }
 
     function handleMeterUpload(e) {
@@ -1833,11 +2070,15 @@
           <div id="pe-auto-status" class="calc-box rounded-xl px-3.5 py-2 text-xs font-semibold"></div>
           <div class="grid grid-cols-2 gap-3">
             <div><label class="block text-xs font-semibold opacity-75 mb-1">Method</label>
-              <select id="pe-method" class="w-full px-3 py-2 rounded-xl border text-sm">
+              <select id="pe-method" onchange="toggleSplitPaymentFields(${b.payable})" class="w-full px-3 py-2 rounded-xl border text-sm">
                 ${methods.map(m => `<option value="${m}" ${b.method === m ? 'selected' : ''}>${m}</option>`).join('')}
               </select>
             </div>
             <div><label class="block text-xs font-semibold opacity-75 mb-1">UTR / TXN ID</label><input id="pe-utr" type="text" value="${escapeHtml(b.utr || '')}" class="w-full px-3 py-2 rounded-xl border text-sm font-mono" /></div>
+          </div>
+          <div id="pe-split-wrap" class="hidden grid grid-cols-2 gap-3 surface-card p-3 rounded-2xl">
+            <div><label id="pe-split1-lbl" class="block text-xs font-semibold opacity-75 mb-1">Part 1 (₹)</label><input id="pe-split1" type="number" min="0" value="${b.split1 || ''}" oninput="syncSplitTotal(${b.payable})" placeholder="0" class="w-full px-3 py-2 rounded-xl border text-sm" /></div>
+            <div><label id="pe-split2-lbl" class="block text-xs font-semibold opacity-75 mb-1">Part 2 (₹)</label><input id="pe-split2" type="number" min="0" value="${b.split2 || ''}" oninput="syncSplitTotal(${b.payable})" placeholder="0" class="w-full px-3 py-2 rounded-xl border text-sm" /></div>
           </div>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl surface-card text-sm font-semibold">Cancel</button>
@@ -1845,7 +2086,31 @@
           </div>
         </form>
       `);
+      toggleSplitPaymentFields(b.payable);
       previewAutoStatus(b.payable);
+    }
+
+    function toggleSplitPaymentFields(payable) {
+      const m = document.getElementById('pe-method')?.value || '';
+      const wrap = document.getElementById('pe-split-wrap');
+      if (!wrap) return;
+      if (m.includes('/')) {
+        const parts = m.split('/');
+        document.getElementById('pe-split1-lbl').textContent = `${parts[0]} Amount (₹)`;
+        document.getElementById('pe-split2-lbl').textContent = `${parts[1]} Amount (₹)`;
+        wrap.classList.remove('hidden');
+      } else {
+        wrap.classList.add('hidden');
+      }
+      previewAutoStatus(payable);
+    }
+
+    function syncSplitTotal(payable) {
+      const s1 = Number(document.getElementById('pe-split1')?.value) || 0;
+      const s2 = Number(document.getElementById('pe-split2')?.value) || 0;
+      const recvEl = document.getElementById('pe-recv');
+      if (recvEl) recvEl.value = s1 + s2;
+      previewAutoStatus(payable);
     }
 
     function previewAutoStatus(payable) {
@@ -1860,8 +2125,16 @@
       const b = state.bills.find(x => x.id === billId);
       if (!b) return;
       b.receivedDate = document.getElementById('pe-date').value;
-      b.received = Number(document.getElementById('pe-recv').value) || 0;
       b.method = document.getElementById('pe-method').value;
+      if (b.method.includes('/')) {
+        b.split1 = Number(document.getElementById('pe-split1')?.value) || 0;
+        b.split2 = Number(document.getElementById('pe-split2')?.value) || 0;
+        b.received = b.split1 + b.split2;
+      } else {
+        b.split1 = 0;
+        b.split2 = 0;
+        b.received = Number(document.getElementById('pe-recv').value) || 0;
+      }
       b.utr = document.getElementById('pe-utr').value.trim();
       const calc = computeAutoStatus(b.payable, b.received);
       b.status = calc.status;
@@ -2078,40 +2351,95 @@
       const b = state.bills.find(x => x.id === billId);
       if (!b) return;
       const ll = state.landlord;
-      const safeName = `${b.tenantName}_Receipt_${b.billDate}`.replace(/\s+/g, '_');
-      const receiptHtml = `
+      const badgeStyleMap = {
+        'Paid': 'background:#dcfce7;color:#166534;',
+        'Paid (Advance)': 'background:#e0e7ff;color:#3730a3;',
+        'Remaining': 'background:#fef3c7;color:#92400e;',
+        'Unpaid': 'background:#ffe4e6;color:#9f1239;'
+      };
+      const badgeStyle = badgeStyleMap[b.status] || 'background:#e2e8f0;color:#1e293b;';
+      const html = `
         <div style="background:#ffffff;color:#111827;font-family:Inter,Arial,sans-serif;padding:24px;border:1px solid #e2e8f0;border-radius:16px;line-height:1.5;">
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #059669;padding-bottom:12px;margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #e2e8f0;padding-bottom:12px;margin-bottom:16px;">
             <div>
-              <h2 style="margin:0;font-size:20px;font-weight:700;color:#065f46;">Payment Receipt / भुगतान रसीद</h2>
-              <p style="margin:4px 0 0;font-size:12px;color:#475569;">
-                House: <strong>${escapeHtml(ll.houseNumber)}</strong> · Landlord: <strong>${escapeHtml(ll.name)}</strong> · Phone: ${escapeHtml(ll.phone)}
-              </p>
+              <h2 style="margin:0;font-size:20px;font-weight:700;color:#0f172a;">Payment Receipt / भुगतान रसीद</h2>
+              <p style="margin:4px 0 0;font-size:12px;color:#475569;">House: <strong>${escapeHtml(ll.houseNumber)}</strong> · Landlord: <strong>${escapeHtml(ll.name)}</strong> · Phone: ${escapeHtml(ll.phone)}</p>
             </div>
-            <div style="text-align:right;">
-              <div style="font-size:16px;font-weight:700;color:#0f172a;">${escapeHtml(b.unitNumber)}</div>
-              <div style="font-size:11px;color:#64748b;">Bill Date: ${b.billDate}</div>
-            </div>
+            <span style="padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700;${badgeStyle}">${escapeHtml(b.status || 'Unpaid')}</span>
           </div>
-          <div style="margin-bottom:14px;font-size:13px;">
-            <strong>Tenant Name:</strong> ${escapeHtml(b.tenantName)} &nbsp;|&nbsp;
-            <strong>Phone:</strong> ${escapeHtml(b.phone)} &nbsp;|&nbsp;
-            <strong>Received Date:</strong> ${b.receivedDate || '—'}
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;font-size:12px;background:#f8fafc;padding:12px;border-radius:10px;border:1px solid #e2e8f0;margin-bottom:16px;">
+            <div><span style="color:#64748b;display:block;font-size:11px;">Tenant Name (किरायेदार)</span><strong>${escapeHtml(b.tenantName)}</strong></div>
+            <div><span style="color:#64748b;display:block;font-size:11px;">Room/Shop (कमरा/दुकान)</span><strong>${escapeHtml(b.unitNumber)}</strong></div>
+            <div><span style="color:#64748b;display:block;font-size:11px;">Bill Date (बिल तारीख)</span><strong>${b.billDate}</strong></div>
+            <div><span style="color:#64748b;display:block;font-size:11px;">Received Date (प्राप्त तारीख)</span><strong>${b.receivedDate || '—'}</strong></div>
           </div>
-          <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:14px;">
+          <table style="width:100%;border-collapse:collapse;font-size:13px;">
             <tbody>
-              <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:9px 12px;font-weight:600;">Payable (देय राशि)</td><td style="padding:9px 12px;text-align:right;font-weight:700;">${formatINR(b.payable)}</td></tr>
-              <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:9px 12px;font-weight:600;">Received (प्राप्त राशि)</td><td style="padding:9px 12px;text-align:right;font-weight:700;color:#059669;">${formatINR(b.received)}</td></tr>
-              <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:9px 12px;font-weight:600;">Balance (बकाया)</td><td style="padding:9px 12px;text-align:right;font-weight:700;color:#d97706;">${formatINR(b.balance)}</td></tr>
-              <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:9px 12px;font-weight:600;">Advance (एडवांस)</td><td style="padding:9px 12px;text-align:right;font-weight:700;color:#4f46e5;">${formatINR(b.advance)}</td></tr>
-              <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:9px 12px;font-weight:600;">Method (माध्यम)</td><td style="padding:9px 12px;text-align:right;font-weight:600;">${escapeHtml(b.method || 'UPI')} ${b.utr ? '(' + escapeHtml(b.utr) + ')' : ''}</td></tr>
-              <tr style="background:#f0fdf4;"><td style="padding:10px 12px;font-weight:700;">Status (स्थिति)</td><td style="padding:10px 12px;text-align:right;font-weight:700;color:#065f46;">${escapeHtml(b.status || 'Unpaid')}</td></tr>
+              <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:9px 12px;">Payable (देय राशि)</td><td style="text-align:right;padding:9px 12px;font-weight:700;">${formatINR(b.payable)}</td></tr>
+              <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:9px 12px;">Received (प्राप्त राशि)</td><td style="text-align:right;padding:9px 12px;font-weight:700;color:#059669;">${formatINR(b.received)}</td></tr>
+              <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:9px 12px;">Balance (बकाया)</td><td style="text-align:right;padding:9px 12px;font-weight:700;color:#d97706;">${formatINR(b.balance)}</td></tr>
+              <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:9px 12px;">Advance (एडवांस)</td><td style="text-align:right;padding:9px 12px;font-weight:700;color:#4f46e5;">${formatINR(b.advance)}</td></tr>
+              <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:9px 12px;">Method (माध्यम)</td><td style="text-align:right;padding:9px 12px;font-weight:600;">${escapeHtml(b.method || 'UPI')}</td></tr>
+              <tr><td style="padding:9px 12px;">UTR / TXN ID</td><td style="text-align:right;padding:9px 12px;font-family:monospace;">${escapeHtml(b.utr || '—')}</td></tr>
             </tbody>
           </table>
-          <p style="margin:0;font-size:11px;color:#64748b;text-align:center;">This is a computer-generated payment receipt from Tenant Portal.</p>
         </div>
       `;
-      generateRealPDF(receiptHtml, safeName);
+      const safeTenant = String(b.tenantName || 'Tenant').replace(/\s+/g, '_');
+      generateRealPDF(html, `${safeTenant}_Receipt_${b.billDate}`);
+    }
+
+    function exportLedgerPDF(filteredOnly) {
+      const list = filteredOnly ? lastFilteredBills : state.bills;
+      if (!list.length) {
+        showToast('No ledger entries to export', 'info');
+        return;
+      }
+      const ll = state.landlord;
+      const totalPayable = list.reduce((s, b) => s + (Number(b.payable) || 0), 0);
+      const totalReceived = list.reduce((s, b) => s + (Number(b.received) || 0), 0);
+      const totalBalance = list.reduce((s, b) => s + (Number(b.balance) || 0), 0);
+      const rows = list.map(b => `
+        <tr style="border-bottom:1px solid #e2e8f0;">
+          <td style="padding:6px 8px;">${b.billDate}</td>
+          <td style="padding:6px 8px;">${getBillMonthLabel(b.billDate)}</td>
+          <td style="padding:6px 8px;font-weight:600;">${escapeHtml(b.unitNumber)}</td>
+          <td style="padding:6px 8px;">${escapeHtml(b.tenantName)}</td>
+          <td style="padding:6px 8px;text-align:right;">${formatINR(b.payable)}</td>
+          <td style="padding:6px 8px;text-align:right;color:#059669;">${formatINR(b.received)}</td>
+          <td style="padding:6px 8px;text-align:right;color:#d97706;">${formatINR(b.balance)}</td>
+          <td style="padding:6px 8px;">${escapeHtml(b.method || 'UPI')}</td>
+          <td style="padding:6px 8px;">${escapeHtml(b.status || 'Unpaid')}</td>
+        </tr>
+      `).join('');
+      const html = `
+        <div style="background:#ffffff;color:#111827;font-family:Inter,Arial,sans-serif;padding:20px;border:1px solid #e2e8f0;border-radius:14px;">
+          <h2 style="margin:0 0 4px;font-size:18px;font-weight:700;">Billing &amp; Payment Ledger (${filteredOnly ? 'Filtered' : 'All'})</h2>
+          <p style="margin:0 0 14px;font-size:12px;color:#475569;">House: <strong>${escapeHtml(ll.houseNumber)}</strong> · Landlord: <strong>${escapeHtml(ll.name)}</strong> · Phone: ${escapeHtml(ll.phone)}</p>
+          <table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:12px;">
+            <thead>
+              <tr style="background:#f1f5f9;border-bottom:2px solid #cbd5e1;">
+                <th style="text-align:left;padding:6px 8px;">Date</th>
+                <th style="text-align:left;padding:6px 8px;">Month</th>
+                <th style="text-align:left;padding:6px 8px;">Unit</th>
+                <th style="text-align:left;padding:6px 8px;">Tenant</th>
+                <th style="text-align:right;padding:6px 8px;">Payable</th>
+                <th style="text-align:right;padding:6px 8px;">Received</th>
+                <th style="text-align:right;padding:6px 8px;">Balance</th>
+                <th style="text-align:left;padding:6px 8px;">Method</th>
+                <th style="text-align:left;padding:6px 8px;">Status</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+          <div style="font-size:12px;text-align:right;border-top:2px solid #e2e8f0;padding-top:8px;">
+            <strong>Total Payable:</strong> ${formatINR(totalPayable)} &nbsp;|&nbsp;
+            <strong style="color:#059669;">Received:</strong> ${formatINR(totalReceived)} &nbsp;|&nbsp;
+            <strong style="color:#d97706;">Balance:</strong> ${formatINR(totalBalance)}
+          </div>
+        </div>
+      `;
+      generateRealPDF(html, filteredOnly ? 'Ledger_Filtered' : 'Ledger_All');
     }
 
     function generateRealPDF(htmlContent, baseFilename) {
@@ -2230,9 +2558,176 @@
       return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
     }
 
+    function togglePasswordVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      if (btn) btn.textContent = isHidden ? '🙈' : '👁️';
+      playSfx('click');
+    }
+
+    // ==================== LIVE VALIDATION (RED / GREEN BORDERS) ====================
+    function setFieldValidation(el, isValid) {
+      if (!el) return;
+      el.classList.remove('border-rose-500', 'ring-2', 'ring-rose-500/40', 'border-emerald-500', 'ring-emerald-500/40');
+      if (!el.value.trim()) return;
+      if (isValid) {
+        el.classList.add('border-emerald-500', 'ring-2', 'ring-emerald-500/40');
+      } else {
+        el.classList.add('border-rose-500', 'ring-2', 'ring-rose-500/40');
+      }
+    }
+
+    function isValidAlphaName(val) {
+      return /^[A-Za-z ]+$/.test(val.trim());
+    }
+
+    function isValidPhone10(val) {
+      return /^\d{10}$/.test(val.trim());
+    }
+
+    function isValidEmailFmt(val) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val.trim());
+    }
+
+    function attachLiveValidation(el, rule) {
+      if (!el || el.dataset.valBound === '1') return;
+      el.dataset.valBound = '1';
+      el.addEventListener('input', () => {
+        const v = el.value;
+        if (rule === 'alpha') {
+          setFieldValidation(el, isValidAlphaName(v));
+        } else if (rule === 'phone') {
+          setFieldValidation(el, isValidPhone10(v));
+        } else if (rule === 'email') {
+          setFieldValidation(el, isValidEmailFmt(v));
+        } else if (rule === 'pass') {
+          setFieldValidation(el, v.length >= 4 && v.length <= 10);
+        } else if (rule === 'key') {
+          setFieldValidation(el, v.trim().length >= 3 && v.trim().length <= 10);
+        }
+      });
+    }
+
+    function bindStaticValidations() {
+      attachLiveValidation(document.getElementById('reg-name'), 'alpha');
+      attachLiveValidation(document.getElementById('reg-phone'), 'phone');
+      attachLiveValidation(document.getElementById('reg-email'), 'email');
+      attachLiveValidation(document.getElementById('reg-pass'), 'pass');
+      attachLiveValidation(document.getElementById('reg-confirm'), 'pass');
+      attachLiveValidation(document.getElementById('t-login-phone'), 'phone');
+      attachLiveValidation(document.getElementById('t-login-key'), 'key');
+    }
+
+    function bindModalValidations() {
+      attachLiveValidation(document.getElementById('nt-name'), 'alpha');
+      attachLiveValidation(document.getElementById('nt-phone'), 'phone');
+      attachLiveValidation(document.getElementById('nt-key'), 'key');
+      attachLiveValidation(document.getElementById('et-name'), 'alpha');
+      attachLiveValidation(document.getElementById('et-phone'), 'phone');
+      attachLiveValidation(document.getElementById('et-key'), 'key');
+      attachLiveValidation(document.getElementById('ep-name'), 'alpha');
+      attachLiveValidation(document.getElementById('ep-phone'), 'phone');
+      attachLiveValidation(document.getElementById('ep-email'), 'email');
+      attachLiveValidation(document.getElementById('fp-email'), 'email');
+      attachLiveValidation(document.getElementById('fp-pass'), 'pass');
+      attachLiveValidation(document.getElementById('fp-confirm'), 'pass');
+    }
+
+    // Wrap openModal so dynamically injected modal fields also get live validation
+    const _origOpenModal = openModal;
+    openModal = function (html) {
+      _origOpenModal(html);
+      bindModalValidations();
+    };
+
+    // Enforce duplicate phone/email + format checks on Create Account
+    const _origHandleLandlordRegister = handleLandlordRegister;
+    handleLandlordRegister = async function (e) {
+      e.preventDefault();
+      const nameEl = document.getElementById('reg-name');
+      const phoneEl = document.getElementById('reg-phone');
+      const emailEl = document.getElementById('reg-email');
+
+      const nameVal = nameEl.value.trim();
+      const phoneVal = phoneEl.value.trim();
+      const emailVal = emailEl.value.trim();
+
+      if (!isValidAlphaName(nameVal)) {
+        setFieldValidation(nameEl, false);
+        showToast('Full Name: only alphabets and spaces are allowed', 'error');
+        return;
+      }
+      if (!isValidPhone10(phoneVal)) {
+        setFieldValidation(phoneEl, false);
+        showToast('Phone Number: only 10 digits are allowed (no letters/symbols)', 'error');
+        return;
+      }
+      if (!isValidEmailFmt(emailVal)) {
+        setFieldValidation(emailEl, false);
+        showToast('Please enter a valid Email ID', 'error');
+        return;
+      }
+
+      // Duplicate check: one account per phone number and email ID
+      const existing = state.landlord;
+      if (
+        existing &&
+        (existing.phone.trim() === phoneVal || existing.email.trim().toLowerCase() === emailVal.toLowerCase())
+      ) {
+        showToast('Account already created with this Phone Number or Email ID. Please login.', 'error');
+        return;
+      }
+
+      return _origHandleLandlordRegister(e);
+    };
+
+    // Enforce Tenant Name (alpha only) & Phone (digits only) on Add Tenant
+    const _origSaveTenant = saveTenant;
+    saveTenant = function (e, type) {
+      const nameEl = document.getElementById('nt-name');
+      const phoneEl = document.getElementById('nt-phone');
+      if (!isValidAlphaName(nameEl.value)) {
+        e.preventDefault();
+        setFieldValidation(nameEl, false);
+        showToast('Tenant Name: only alphabets and spaces are allowed', 'error');
+        return;
+      }
+      if (!isValidPhone10(phoneEl.value)) {
+        e.preventDefault();
+        setFieldValidation(phoneEl, false);
+        showToast('Phone Number: only 10 digits are allowed', 'error');
+        return;
+      }
+      return _origSaveTenant(e, type);
+    };
+
+    // Enforce Tenant Name (alpha only) & Phone (digits only) on Edit Tenant
+    const _origUpdateTenant = updateTenant;
+    updateTenant = function (e, tenantId) {
+      const nameEl = document.getElementById('et-name');
+      const phoneEl = document.getElementById('et-phone');
+      if (!isValidAlphaName(nameEl.value)) {
+        e.preventDefault();
+        setFieldValidation(nameEl, false);
+        showToast('Tenant Name: only alphabets and spaces are allowed', 'error');
+        return;
+      }
+      if (!isValidPhone10(phoneEl.value)) {
+        e.preventDefault();
+        setFieldValidation(phoneEl, false);
+        showToast('Phone Number: only 10 digits are allowed', 'error');
+        return;
+      }
+      return _origUpdateTenant(e, tenantId);
+    };
+
     // Boot
     applyTheme();
     document.getElementById('sfx-toggle').textContent = sfxMuted ? '🔇' : '🔊';
+    bindStaticValidations();
+    checkNetworkSpeed(false);
     renderApp();
   </script>
 </body>
