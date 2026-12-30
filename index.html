@@ -2645,6 +2645,49 @@
       return _origUpdateTenant(e, tenantId);
     };
 
+    // Cross-device cloud sync & login fallback
+    window.addEventListener('tenant-cloud-synced', (e) => {
+      if (e.detail && e.detail.landlord && typeof state !== 'undefined') {
+        state = { ...createDefaultState(), ...e.detail };
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+        if (session?.role === 'landlord') renderLandlordDashboard();
+      }
+    });
+
+    if (typeof saveState === 'function') {
+      const _origSaveState = saveState;
+      saveState = function () {
+        _origSaveState();
+        if (window.savePortalData) window.savePortalData(state).catch(() => {});
+      };
+    }
+
+    if (typeof handleLandlordLogin === 'function') {
+      const _origHandleLandlordLogin = handleLandlordLogin;
+      handleLandlordLogin = async function (e) {
+        e?.preventDefault?.();
+        const id = (document.getElementById('login-identifier')?.value || '').trim().toLowerCase();
+        const pass = document.getElementById('login-password')?.value || '';
+
+        if (window.loginTenant && id.includes('@')) {
+          try {
+            await window.loginTenant(id, pass);
+            const cloudData = await window.loadPortalData?.();
+            if (cloudData && cloudData.landlord) {
+              state = { ...createDefaultState(), ...cloudData };
+              try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+            }
+            session = { role: 'landlord' };
+            sessionStorage.setItem('tenant_portal_session', JSON.stringify(session));
+            renderApp();
+            showToast(`Welcome back, ${state.landlord.name}`, 'success');
+            return;
+          } catch {}
+        }
+        return _origHandleLandlordLogin(e);
+      };
+    }
+
     // Boot
     applyTheme();
     document.getElementById('sfx-toggle').textContent = sfxMuted ? '🔇' : '🔊';
