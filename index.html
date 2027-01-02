@@ -1010,6 +1010,7 @@
       const colors = {
         success: 'bg-emerald-600 text-white',
         error: 'bg-rose-600 text-white',
+        warning: 'bg-amber-500 text-white',
         info: 'bg-slate-900 dark:bg-blue-600 text-white'
       };
       el.className = `pointer-events-auto px-4 py-3 rounded-2xl text-xs sm:text-sm font-semibold shadow-xl modal-anim ${colors[type] || colors.info}`;
@@ -2645,48 +2646,123 @@
       return _origUpdateTenant(e, tenantId);
     };
 
-    // Cross-device cloud sync & login fallback
-    window.addEventListener('tenant-cloud-synced', (e) => {
-      if (e.detail && e.detail.landlord && typeof state !== 'undefined') {
-        state = { ...createDefaultState(), ...e.detail };
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-        if (session?.role === 'landlord') renderLandlordDashboard();
+    // Cross-device cloud sync & data saving
+    (function () {
+      const CLOUD_DEBUG = true;
+
+      function logCloud(...args) {
+        if (CLOUD_DEBUG) console.log("[CloudSync]", ...args);
       }
-    });
 
-    if (typeof saveState === 'function') {
-      const _origSaveState = saveState;
-      saveState = function () {
-        _origSaveState();
-        if (window.savePortalData) window.savePortalData(state).catch(() => {});
-      };
-    }
+      function mergePortalState(incoming) {
+        const base = typeof createDefaultState === "function" ? createDefaultState() : {};
+        const payload = incoming?.state && typeof incoming.state === "object" ? incoming.state : incoming;
+        if (!payload || typeof payload !== "object") return null;
 
-    if (typeof handleLandlordLogin === 'function') {
-      const _origHandleLandlordLogin = handleLandlordLogin;
-      handleLandlordLogin = async function (e) {
-        e?.preventDefault?.();
-        const id = (document.getElementById('login-identifier')?.value || '').trim().toLowerCase();
-        const pass = document.getElementById('login-password')?.value || '';
+        return {
+          ...base,
+          ...payload,
+          landlord: { ...(base.landlord || {}), ...(payload.landlord || {}) }
+        };
+      }
 
-        if (window.loginTenant && id.includes('@')) {
-          try {
-            await window.loginTenant(id, pass);
-            const cloudData = await window.loadPortalData?.();
-            if (cloudData && cloudData.landlord) {
-              state = { ...createDefaultState(), ...cloudData };
-              try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-            }
-            session = { role: 'landlord' };
-            sessionStorage.setItem('tenant_portal_session', JSON.stringify(session));
-            renderApp();
-            showToast(`Welcome back, ${state.landlord.name}`, 'success');
-            return;
-          } catch {}
+      window.addEventListener("tenant-cloud-synced", (e) => {
+        const merged = mergePortalState(e.detail);
+        if (!merged || !merged.landlord || typeof state === "undefined") return;
+
+        state = merged;
+        try {
+          if (typeof STORAGE_KEY !== "undefined") {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          }
+        } catch (err) {
+          console.error("[CloudSync] localStorage write failed:", err);
         }
-        return _origHandleLandlordLogin(e);
-      };
-    }
+
+        const currentRole = typeof session !== "undefined" ? session?.role : null;
+        if (currentRole === "landlord" && typeof renderLandlordDashboard === "function") {
+          renderLandlordDashboard();
+        }
+      });
+
+      function patchFunctions() {
+        let patched = false;
+
+        if (typeof saveState === "function" && !saveState._cloudPatched) {
+          const _origSaveState = saveState;
+          saveState = function (...args) {
+            const res = _origSaveState.apply(this, args);
+            if (typeof window.savePortalData === "function") {
+              Promise.resolve()
+                .then(() => window.savePortalData(state))
+                .then(() => logCloud("Saved to cloud"))
+                .catch((err) => {
+                  console.error("[CloudSync] savePortalData failed:", err);
+                  if (typeof showToast === "function") {
+                    showToast("Cloud save failed — console check karein", "error");
+                  }
+                });
+            }
+            return res;
+          };
+          saveState._cloudPatched = true;
+          patched = true;
+        }
+
+        if (typeof handleLandlordLogin === "function" && !handleLandlordLogin._cloudPatched) {
+          const _origHandleLandlordLogin = handleLandlordLogin;
+          handleLandlordLogin = async function (e) {
+            e?.preventDefault?.();
+            const id = (document.getElementById("login-identifier")?.value || "").trim().toLowerCase();
+            const pass = document.getElementById("login-password")?.value || "";
+
+            if (typeof window.loginTenant === "function" && id.includes("@")) {
+              try {
+                await window.loginTenant(id, pass);
+                const rawCloud = typeof window.loadPortalData === "function"
+                  ? await window.loadPortalData()
+                  : null;
+                const merged = mergePortalState(rawCloud);
+
+                if (merged && merged.landlord) {
+                  state = merged;
+                  try {
+                    if (typeof STORAGE_KEY !== "undefined") {
+                      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                    }
+                  } catch (err) {
+                    console.error("[CloudSync] localStorage write failed:", err);
+                  }
+                }
+
+                session = { role: "landlord" };
+                sessionStorage.setItem("tenant_portal_session", JSON.stringify(session));
+                if (typeof renderApp === "function") renderApp();
+                if (typeof showToast === "function") {
+                  showToast(`Welcome back, ${state?.landlord?.name || "Landlord"}`, "success");
+                }
+                return;
+              } catch (err) {
+                console.error("[CloudSync] login/load failed:", err);
+                if (typeof showToast === "function") {
+                  showToast("Cloud login fail hua, local fallback try ho raha hai", "warning");
+                }
+              }
+            }
+            return _origHandleLandlordLogin.call(this, e);
+          };
+          handleLandlordLogin._cloudPatched = true;
+          patched = true;
+        }
+
+        return patched;
+      }
+
+      if (!patchFunctions()) {
+        window.addEventListener("DOMContentLoaded", patchFunctions, { once: true });
+        setTimeout(patchFunctions, 500);
+      }
+    })();
 
     // Boot
     applyTheme();
