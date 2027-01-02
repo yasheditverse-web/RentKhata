@@ -2620,57 +2620,143 @@
       if (!isValidPhone10(phoneEl.value)) {
         e.preventDefault();
         setFieldValidation(phoneEl, false);
-        showToast('Phone Number: only 10 digits are allowed', 'error');
+        showToast('Phone Number: only 10 digits are allowed (no letters/symbols)', 'error');
         return;
       }
       return _origSaveTenant(e, type);
     };
 
-    // Enforce Tenant Name (alpha only) & Phone (digits only) on Edit Tenant
-    const _origUpdateTenant = updateTenant;
-    updateTenant = function (e, tenantId) {
-      const nameEl = document.getElementById('et-name');
-      const phoneEl = document.getElementById('et-phone');
-      if (!isValidAlphaName(nameEl.value)) {
-        e.preventDefault();
-        setFieldValidation(nameEl, false);
-        showToast('Tenant Name: only alphabets and spaces are allowed', 'error');
-        return;
+    // Cross-device cloud sync & data saving (Firebase Auth + Firestore)
+  </script>
+  <script type="module">
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    let auth = null;
+    let db = null;
+
+    try {
+      auth = getAuth();
+      db = getFirestore();
+    } catch (err) {
+      console.warn("[CloudSync] Firebase app not initialized yet:", err.message);
+    }
+
+    function mergePortalState(localState, cloudState) {
+      if (!cloudState) return localState || {};
+      return {
+        ...(localState || {}),
+        ...cloudState,
+        landlord: {
+          ...(localState?.landlord || {}),
+          ...(cloudState?.landlord || {})
+        }
+      };
+    }
+
+    // 1. Cloud Sign Up (sirf Firebase Auth + Firestore)
+    export async function signupCloud(email, password, localState) {
+      if (!auth || !db) throw new Error("Firebase initialize nahi hua hai.");
+      const cleanEmail = email.trim().toLowerCase();
+      const cred = await createUserWithEmailAndPassword(auth, cleanEmail, password);
+      const uid = cred.user.uid;
+
+      const merged = mergePortalState(localState, { email: cleanEmail });
+      await setDoc(doc(db, "portals", uid), {
+        ...merged,
+        updatedAt: Date.now()
+      }, { merge: true });
+
+      return { uid, data: merged };
+    }
+
+    // 2. Cloud-Only Login (koi local password check nahi)
+    export async function loginCloud(email, password, localState) {
+      if (!auth || !db) throw new Error("Firebase initialize nahi hua hai.");
+      const cleanEmail = email.trim().toLowerCase();
+      const cred = await signInWithEmailAndPassword(auth, cleanEmail, password);
+      const uid = cred.user.uid;
+
+      const snap = await getDoc(doc(db, "portals", uid));
+      const cloudData = snap.exists() ? snap.data() : null;
+      const finalData = mergePortalState(localState, cloudData);
+
+      // Agar cloud doc khali tha toh local data safely push karein
+      if (!cloudData && localState) {
+        await setDoc(doc(db, "portals", uid), {
+          ...finalData,
+          updatedAt: Date.now()
+        }, { merge: true });
       }
-      if (!isValidPhone10(phoneEl.value)) {
-        e.preventDefault();
-        setFieldValidation(phoneEl, false);
-        showToast('Phone Number: only 10 digits are allowed', 'error');
-        return;
-      }
-      return _origUpdateTenant(e, tenantId);
-    };
 
-    // Cross-device cloud sync & data saving
-    (function () {
-      const CLOUD_DEBUG = true;
+      return { uid, data: finalData };
+    }
 
-      function logCloud(...args) {
-        if (CLOUD_DEBUG) console.log("[CloudSync]", ...args);
-      }
+    // 3. Cloud Save (cache sirf UI/offline speed ke liye, auth nahi)
+    export async function saveCloudPortal(portalData) {
+      if (!auth || !db) throw new Error("Firebase initialize nahi hua hai.");
+      const user = auth.currentUser;
+      if (!user) throw new Error("Cloud session active nahi hai.");
 
-      function mergePortalState(incoming) {
-        const base = typeof createDefaultState === "function" ? createDefaultState() : {};
-        const payload = incoming?.state && typeof incoming.state === "object" ? incoming.state : incoming;
-        if (!payload || typeof payload !== "object") return null;
+      await setDoc(doc(db, "portals", user.uid), {
+        ...portalData,
+        updatedAt: Date.now()
+      }, { merge: true });
+    }
 
-        return {
-          ...base,
-          ...payload,
-          landlord: { ...(base.landlord || {}), ...(payload.landlord || {}) }
-        };
-      }
+    // 4. Session watcher (refresh ya cross-device restore)
+    export function watchCloudSession(onReady) {
+      if (!auth || !db) return () => {};
+      return onAuthStateChanged(auth, async (user) => {
+        if (!user) return onReady(null);
+        const snap = await getDoc(doc(db, "portals", user.uid));
+        onReady({ uid: user.uid, data: snap.exists() ? snap.data() : null });
+      });
+    }
 
-      window.addEventListener("tenant-cloud-synced", (e) => {
-        const merged = mergePortalState(e.detail);
-        if (!merged || !merged.landlord || typeof state === "undefined") return;
+    export async function logoutCloud() {
+      if (!auth) return;
+      await signOut(auth);
+    }
 
-        state = merged;
+    // Expose helpers on window for the main app script
+    window.signupCloud = signupCloud;
+    window.loginCloud = loginCloud;
+    window.saveCloudPortal = saveCloudPortal;
+    window.watchCloudSession = watchCloudSession;
+    window.logoutCloud = logoutCloud;
+
+    // Hook saveState to sync with Firestore when signed in
+    if (typeof window.saveState === "function" && !window.saveState._cloudPatched) {
+      const _origSaveState = window.saveState;
+      window.saveState = function (...args) {
+        const res = _origSaveState.apply(this, args);
+        if (auth && auth.currentUser && typeof state !== "undefined") {
+          window.saveCloudPortal(state).catch((err) => {
+            console.error("[CloudSync] saveCloudPortal failed:", err);
+          });
+        }
+        return res;
+      };
+      window.saveState._cloudPatched = true;
+    }
+
+    // Restore cloud session on refresh / cross-device
+    if (auth && db) {
+      watchCloudSession((res) => {
+        if (!res || !res.data || typeof state === "undefined") return;
+        state = mergePortalState(state, res.data);
         try {
           if (typeof STORAGE_KEY !== "undefined") {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -2678,91 +2764,13 @@
         } catch (err) {
           console.error("[CloudSync] localStorage write failed:", err);
         }
-
-        const currentRole = typeof session !== "undefined" ? session?.role : null;
-        if (currentRole === "landlord" && typeof renderLandlordDashboard === "function") {
-          renderLandlordDashboard();
+        if (typeof session !== "undefined" && session?.role === "landlord" && typeof window.renderLandlordDashboard === "function") {
+          window.renderLandlordDashboard();
         }
       });
-
-      function patchFunctions() {
-        let patched = false;
-
-        if (typeof saveState === "function" && !saveState._cloudPatched) {
-          const _origSaveState = saveState;
-          saveState = function (...args) {
-            const res = _origSaveState.apply(this, args);
-            if (typeof window.savePortalData === "function") {
-              Promise.resolve()
-                .then(() => window.savePortalData(state))
-                .then(() => logCloud("Saved to cloud"))
-                .catch((err) => {
-                  console.error("[CloudSync] savePortalData failed:", err);
-                  if (typeof showToast === "function") {
-                    showToast("Cloud save failed — console check karein", "error");
-                  }
-                });
-            }
-            return res;
-          };
-          saveState._cloudPatched = true;
-          patched = true;
-        }
-
-        if (typeof handleLandlordLogin === "function" && !handleLandlordLogin._cloudPatched) {
-          const _origHandleLandlordLogin = handleLandlordLogin;
-          handleLandlordLogin = async function (e) {
-            e?.preventDefault?.();
-            const id = (document.getElementById("login-identifier")?.value || "").trim().toLowerCase();
-            const pass = document.getElementById("login-password")?.value || "";
-
-            if (typeof window.loginTenant === "function" && id.includes("@")) {
-              try {
-                await window.loginTenant(id, pass);
-                const rawCloud = typeof window.loadPortalData === "function"
-                  ? await window.loadPortalData()
-                  : null;
-                const merged = mergePortalState(rawCloud);
-
-                if (merged && merged.landlord) {
-                  state = merged;
-                  try {
-                    if (typeof STORAGE_KEY !== "undefined") {
-                      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-                    }
-                  } catch (err) {
-                    console.error("[CloudSync] localStorage write failed:", err);
-                  }
-                }
-
-                session = { role: "landlord" };
-                sessionStorage.setItem("tenant_portal_session", JSON.stringify(session));
-                if (typeof renderApp === "function") renderApp();
-                if (typeof showToast === "function") {
-                  showToast(`Welcome back, ${state?.landlord?.name || "Landlord"}`, "success");
-                }
-                return;
-              } catch (err) {
-                console.error("[CloudSync] login/load failed:", err);
-                if (typeof showToast === "function") {
-                  showToast("Cloud login fail hua, local fallback try ho raha hai", "warning");
-                }
-              }
-            }
-            return _origHandleLandlordLogin.call(this, e);
-          };
-          handleLandlordLogin._cloudPatched = true;
-          patched = true;
-        }
-
-        return patched;
-      }
-
-      if (!patchFunctions()) {
-        window.addEventListener("DOMContentLoaded", patchFunctions, { once: true });
-        setTimeout(patchFunctions, 500);
-      }
-    })();
+    }
+  </script>
+  <script>
 
     // Boot
     applyTheme();
